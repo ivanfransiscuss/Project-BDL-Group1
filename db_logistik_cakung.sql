@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Waktu pembuatan: 26 Nov 2026 pada 09.54
+-- Waktu pembuatan: 27 Nov 2026 pada 14.54
 -- Versi server: 10.4.32-MariaDB
 -- Versi PHP: 8.2.12
 
@@ -90,6 +90,23 @@ CREATE DEFINER=`root`@`localhost` FUNCTION `total_stok_terjual` (`p_id_produk` V
 END$$
 
 DELIMITER ;
+
+-- --------------------------------------------------------
+
+--
+-- Struktur dari tabel `arsip_pengajuan_retur`
+--
+
+DROP TABLE IF EXISTS `arsip_pengajuan_retur`;
+CREATE TABLE `arsip_pengajuan_retur` (
+  `id_retur` varchar(15) NOT NULL,
+  `id_transaksi` varchar(15) NOT NULL,
+  `tanggal_pengajuan` datetime NOT NULL,
+  `alasan_retur` text NOT NULL,
+  `foto_bukti` varchar(255) NOT NULL,
+  `status` enum('Pending','Disetujui','Ditolak') DEFAULT 'Pending',
+  `tanggal_diarsipkan` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -430,6 +447,29 @@ INSERT INTO `refund` (`id_refund`, `id_retur`, `id_petugas`, `nominal_refund`, `
 -- --------------------------------------------------------
 
 --
+-- Struktur dari tabel `rekap_retur_harian`
+--
+
+DROP TABLE IF EXISTS `rekap_retur_harian`;
+CREATE TABLE `rekap_retur_harian` (
+  `id_rekap` int(11) NOT NULL,
+  `tanggal_rekap` date NOT NULL,
+  `total_pengajuan` int(11) NOT NULL DEFAULT 0,
+  `total_disetujui` int(11) NOT NULL DEFAULT 0,
+  `total_refund` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `waktu_eksekusi` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data untuk tabel `rekap_retur_harian`
+--
+
+INSERT INTO `rekap_retur_harian` (`id_rekap`, `tanggal_rekap`, `total_pengajuan`, `total_disetujui`, `total_refund`, `waktu_eksekusi`) VALUES
+(1, '2026-11-27', 0, 0, 0.00, '2026-11-27 20:34:04');
+
+-- --------------------------------------------------------
+
+--
 -- Struktur dari tabel `transaksi`
 --
 
@@ -517,6 +557,12 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 --
 
 --
+-- Indeks untuk tabel `arsip_pengajuan_retur`
+--
+ALTER TABLE `arsip_pengajuan_retur`
+  ADD PRIMARY KEY (`id_retur`);
+
+--
 -- Indeks untuk tabel `detail_retur`
 --
 ALTER TABLE `detail_retur`
@@ -570,6 +616,13 @@ ALTER TABLE `refund`
   ADD KEY `fk_refund_petugas` (`id_petugas`);
 
 --
+-- Indeks untuk tabel `rekap_retur_harian`
+--
+ALTER TABLE `rekap_retur_harian`
+  ADD PRIMARY KEY (`id_rekap`),
+  ADD UNIQUE KEY `tanggal_rekap` (`tanggal_rekap`);
+
+--
 -- Indeks untuk tabel `transaksi`
 --
 ALTER TABLE `transaksi`
@@ -593,6 +646,12 @@ ALTER TABLE `detail_retur`
 --
 ALTER TABLE `detail_transaksi`
   MODIFY `id_detail_transaksi` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+
+--
+-- AUTO_INCREMENT untuk tabel `rekap_retur_harian`
+--
+ALTER TABLE `rekap_retur_harian`
+  MODIFY `id_rekap` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- Ketidakleluasaan untuk tabel pelimpahan (Dumped Tables)
@@ -630,6 +689,51 @@ ALTER TABLE `refund`
 --
 ALTER TABLE `transaksi`
   ADD CONSTRAINT `fk_trx_pelanggan` FOREIGN KEY (`id_pelanggan`) REFERENCES `pelanggan` (`id_pelanggan`) ON UPDATE CASCADE;
+
+DELIMITER $$
+--
+-- Event
+--
+DROP EVENT IF EXISTS `evt_rekap_retur_harian`$$
+CREATE DEFINER=`root`@`localhost` EVENT `evt_rekap_retur_harian` ON SCHEDULE EVERY 1 DAY STARTS '2026-11-27 23:59:00' ON COMPLETION NOT PRESERVE ENABLE DO insert into rekap_retur_harian (
+        tanggal_rekap,
+        total_pengajuan,
+        total_disetujui,
+        total_refund,
+        waktu_eksekusi
+    )
+    select
+        curdate(),
+        count(r.id_retur),
+        coalesce(sum(case when r.status = 'Disetujui' then 1 else 0 end), 0),
+        coalesce(sum(rf.nominal_refund), 0),
+        now()
+    from pengajuan_retur r
+    left join refund rf on r.id_retur = rf.id_retur and rf.status_bayar = 'Lunas'
+    where date(r.tanggal_pengajuan) = curdate()
+    on duplicate key update
+        total_pengajuan = values(total_pengajuan),
+        total_disetujui = values(total_disetujui),
+        total_refund = values(total_refund),
+        waktu_eksekusi = values(waktu_eksekusi)$$
+
+DROP EVENT IF EXISTS `evt_arsip_retur_lama`$$
+CREATE DEFINER=`root`@`localhost` EVENT `evt_arsip_retur_lama` ON SCHEDULE EVERY 1 DAY STARTS '2026-11-27 23:59:00' ON COMPLETION NOT PRESERVE ENABLE DO BEGIN
+    -- 1. Salin data pengajuan retur yang berumur lebih dari 30 hari ke tabel arsip
+    INSERT INTO arsip_pengajuan_retur (
+        id_retur, id_transaksi, tanggal_pengajuan, alasan_retur, foto_bukti, status, tanggal_diarsipkan
+    )
+    SELECT
+        id_retur, id_transaksi, tanggal_pengajuan, alasan_retur, foto_bukti, status, NOW()
+    FROM pengajuan_retur
+    WHERE tanggal_pengajuan < NOW() - INTERVAL 30 DAY;
+
+    -- 2. Hapus data lama tersebut dari tabel operasional utama
+    DELETE FROM pengajuan_retur
+    WHERE tanggal_pengajuan < NOW() - INTERVAL 30 DAY;
+END$$
+
+DELIMITER ;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
