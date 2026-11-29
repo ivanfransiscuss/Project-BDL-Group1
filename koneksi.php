@@ -1,13 +1,12 @@
 <?php
-// koneksi.php - file koneksi pusat (dipakai semua halaman lewat: include 'koneksi.php';)
-// Variabel koneksi: $conn
-// Variabel peran  : $role  (Admin / Kasir / Viewer)
+// File koneksi ke database, dipanggil di semua halaman dengan include 'koneksi.php';
+// $conn = koneksi database, $role = peran user (Admin / Kasir / Viewer)
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Jika belum login, arahkan ke halaman login
+// kalau belum login, pindah ke halaman login
 if (empty($_SESSION['db_user'])) {
     header('Location: login.php');
     exit;
@@ -16,8 +15,7 @@ if (empty($_SESSION['db_user'])) {
 $host = 'localhost';
 $db   = 'db_logistik_cakung';
 
-// Koneksi memakai akun MySQL milik user yang sedang login,
-// sehingga aturan GRANT/REVOKE benar-benar berlaku di aplikasi.
+// konek pakai akun MySQL user yang login, jadi hak akses GRANT/REVOKE ikut berlaku
 $conn = mysqli_connect($host, $_SESSION['db_user'], $_SESSION['db_pass'], $db);
 
 if (!$conn) {
@@ -29,8 +27,7 @@ mysqli_set_charset($conn, 'utf8mb4');
 
 $role = $_SESSION['role'];
 
-// Pembantu: batasi halaman/aksi berdasarkan peran
-// Contoh: wajib_role(['Admin', 'Kasir']);
+// batasi halaman berdasarkan peran, contoh: wajib_role(['Admin', 'Kasir']);
 function wajib_role(array $diizinkan)
 {
     global $role;
