@@ -1,5 +1,4 @@
 <?php
-// halaman login, memakai akun MySQL dari setup_user.sql
 session_start();
 mysqli_report(MYSQLI_REPORT_OFF);
 

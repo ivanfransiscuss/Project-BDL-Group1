@@ -1,6 +1,3 @@
--- Setup akun MySQL dan hak akses untuk aplikasi web db_logistik_cakung
--- Jalankan 1 kali setelah database db_logistik_cakung berhasil diimport
-
 -- hapus akun lama kalau ada
 DROP USER IF EXISTS 'admin_logistik'@'localhost';
 DROP USER IF EXISTS 'kasir_finance'@'localhost';

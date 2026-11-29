@@ -1,7 +1,4 @@
 <?php
-// File koneksi ke database, dipanggil di semua halaman dengan include 'koneksi.php';
-// $conn = koneksi database, $role = peran user (Admin / Kasir / Viewer)
-
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }

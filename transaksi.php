@@ -1,6 +1,4 @@
 <?php
-// Halaman catat transaksi baru memakai START TRANSACTION, COMMIT, dan ROLLBACK
-// Memanggil procedure TambahTransaksi, sedangkan stok dan total diurus trigger
 include 'koneksi.php';
 wajib_role(['Admin', 'Kasir']); // Viewer ditolak
 
