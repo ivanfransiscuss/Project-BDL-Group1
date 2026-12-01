@@ -1,5 +1,5 @@
 <?php
-include 'koneksi.php';
+include_once 'koneksi.php';
 
 //supaya kalau ada query error, halaman tidak langsung fatal error
 mysqli_report(MYSQLI_REPORT_OFF);
@@ -105,21 +105,11 @@ $cte_produk = mysqli_query($conn, $sql_cte2);
 </head>
 <body class="bg-light">
 
-<?php
-//navbar
-if (file_exists('navbar.php')) {
-    include 'navbar.php';
-}
-?>
+<?php include 'navbar.php'; ?>
 
-<div class="container py-4">
+<div class="container pb-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
         <h3 class="mb-0">Dashboard Operasional</h3>
-        <span class="badge text-bg-secondary">
-            <?= htmlspecialchars($_SESSION['db_user']) ?> (<?= htmlspecialchars($role) ?>)
-        </span>
-    </div>
 
     <!-- Kartu ringkasan -->
     <div class="row g-3 mb-4">
@@ -304,6 +294,5 @@ if (file_exists('navbar.php')) {
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
