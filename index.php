@@ -107,7 +107,7 @@ $cte_produk = mysqli_query($conn, $sql_cte2);
 
 <?php include 'navbar.php'; ?>
 
-<div class="container pb-4">
+<div class="container py-4">
 
         <h3 class="mb-0">Dashboard Operasional</h3>
 
@@ -294,5 +294,6 @@ $cte_produk = mysqli_query($conn, $sql_cte2);
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
