@@ -99,7 +99,7 @@ while ($r = mysqli_fetch_assoc($produk)) {
 }
 
 $riwayat = mysqli_query($conn,
-    "SELECT t.id_transaksi, p.nama, t.tanggal_transaksi, t.total_bayar, t.status
+    "SELECT t.id_transaksi, p.nama, t.tanggal_transaksi, t.total_bayar, hitung_total_transaksi(t.id_transaksi) AS total_fungsi, t.status
      FROM transaksi t JOIN pelanggan p ON p.id_pelanggan = t.id_pelanggan
      ORDER BY t.tanggal_transaksi DESC LIMIT 10");
 ?>
@@ -112,13 +112,19 @@ $riwayat = mysqli_query($conn,
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
-<?php if (file_exists(__DIR__ . '/navbar.php')) include 'navbar.php'; ?>
+<nav class="navbar navbar-dark bg-primary shadow-sm mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="index.php">DC Cakung</a>
+        <div class="d-flex align-items-center text-white">
+            <a href="index.php" class="text-white me-3 text-decoration-none">Dashboard</a>
+            <span class="badge bg-light text-primary me-3"><?= htmlspecialchars($_SESSION['db_user']) ?> (<?= htmlspecialchars($role) ?>)</span>
+            <a href="logout.php" class="btn btn-danger btn-sm">Logout</a>
+        </div>
+    </div>
+</nav>
 
 <div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="mb-0">Transaksi Baru</h3>
-        <span class="badge text-bg-secondary"><?= htmlspecialchars($_SESSION['db_user']) ?> (<?= htmlspecialchars($role) ?>)</span>
-    </div>
+    <h3 class="mb-3">Transaksi Baru</h3>
 
     <?php if ($flash): ?>
         <div class="alert alert-<?= $flash[0] ?>"><?= htmlspecialchars($flash[1]) ?></div>
@@ -179,7 +185,7 @@ $riwayat = mysqli_query($conn,
     <div class="table-responsive">
         <table class="table table-striped table-sm bg-white align-middle">
             <thead>
-                <tr><th>ID</th><th>Pelanggan</th><th>Tanggal</th><th class="text-end">Total</th><th>Status</th></tr>
+                <tr><th>ID</th><th>Pelanggan</th><th>Tanggal</th><th class="text-end">Total</th><th class="text-end">Total (Function)</th><th>Status</th></tr>
             </thead>
             <tbody>
             <?php while ($t = mysqli_fetch_assoc($riwayat)): ?>
@@ -188,6 +194,7 @@ $riwayat = mysqli_query($conn,
                     <td><?= htmlspecialchars($t['nama']) ?></td>
                     <td><?= htmlspecialchars($t['tanggal_transaksi']) ?></td>
                     <td class="text-end"><?= rupiah($t['total_bayar']) ?></td>
+                    <td class="text-end"><?= rupiah($t['total_fungsi']) ?></td>
                     <td><span class="badge text-bg-<?= $t['status'] === 'Lunas' ? 'success' : 'secondary' ?>"><?= htmlspecialchars($t['status']) ?></span></td>
                 </tr>
             <?php endwhile; ?>
