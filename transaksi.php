@@ -110,18 +110,10 @@ $riwayat = mysqli_query($conn,
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Transaksi Baru - Logistik DC Cakung</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
-<nav class="navbar navbar-dark bg-primary shadow-sm mb-4">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="index.php">DC Cakung</a>
-        <div class="d-flex align-items-center text-white">
-            <a href="index.php" class="text-white me-3 text-decoration-none">Dashboard</a>
-            <span class="badge bg-light text-primary me-3"><?= htmlspecialchars($_SESSION['db_user']) ?> (<?= htmlspecialchars($role) ?>)</span>
-            <a href="logout.php" class="btn btn-danger btn-sm">Logout</a>
-        </div>
-    </div>
-</nav>
+<?php include 'navbar.php'; ?>
 
 <div class="container py-4">
     <h3 class="mb-3">Transaksi Baru</h3>
@@ -203,6 +195,7 @@ $riwayat = mysqli_query($conn,
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     const wadah = document.getElementById('baris-item');
     document.getElementById('tambah-baris').addEventListener('click', () => {
